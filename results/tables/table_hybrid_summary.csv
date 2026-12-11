@@ -1,0 +1,4 @@
+method,compliant_pct,no_repair_pct,exact_optimum_pct,within_1pct,mean_gap_pct,median_gap_pct,p95_gap_pct,max_gap_pct,mean_time_ms
+ML proposal (ANN) + ACI check/repair,100.0,98.55000000000001,80.85,87.5,0.35355231127021364,0.0,3.078643802393926,7.1936086711134495,0.46003784499043837
+"Rule of thumb (h = L/12, b = h/2) + ACI check/repair",100.0,75.9,,29.45,7.7017719758326475,6.756140867998761,20.647875760995174,39.540037169917476,0.18824226048900528
+Exhaustive search (reference optimum),100.0,,100.0,100.0,0.0,0.0,0.0,0.0,0.6601032195112566

@@ -1,0 +1,7 @@
+samples=10000
+valid=10000
+infeasible=0
+reasons={}
+time_total_s=6.64
+time_per_design_ms=0.664
+candidates_per_input=6282

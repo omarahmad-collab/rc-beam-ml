@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>RC Beam Designer — ACI 318-19 design with ML-assisted sizing</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>🏗️ RC Beam Designer — ACI 318-19 Flexure + Shear + Deflection, with ML-assisted sizing</h1>
+  <p class="subtitle">Simply supported rectangular beams under uniform load. Machine learning proposes a section; the ACI 318-19 engine always checks it.</p>
+
+  <div class="toolbar">
+    <button class="secondary" onclick="resetForm()">⟳ Reset All</button>
+    <button class="secondary" onclick="exportCSV()">⬇ Export results (CSV)</button>
+  </div>
+
+  <div class="container">
+    <!-- INPUT PANEL 1: BASIC BEAM DATA -->
+    <div class="panel">
+      <h2>📋 1. Beam Geometry & Loads</h2>
+
+      <label>Width b (mm)
+        <input id="b" type="number" placeholder="e.g., 300">
+      </label>
+
+      <label>Total depth h (mm)
+        <input id="h" type="number" placeholder="e.g., 550">
+      </label>
+
+      <!-- SIZING BUTTONS -->
+      <div class="btn-row">
+        <button class="optimize-btn" onclick="mlSuggest()" title="Neural-network proposal, then full ACI 318-19 check">⚡ ML suggestion</button>
+        <button class="optimize-btn exact" onclick="exactOptimum()" title="Searches every section and bar layout for the cheapest compliant design">🔍 Exact optimum</button>
+      </div>
+      <div class="info-note small">Enter span, loads, f'c and fy first. Both buttons fill b and h and run the design.</div>
+
+      <label>Clear cover (mm)
+        <input id="cover" type="number" placeholder="e.g., 40" value="40">
+      </label>
+
+      <label>Span L (m)
+        <input id="span" type="number" step="0.1" placeholder="e.g., 5.0">
+      </label>
+
+      <label>Superimposed dead load wD (kN/m) <span class="tooltip-icon" data-tooltip="Do not include beam self-weight; it is added automatically">ⓘ</span>
+        <input id="wD" type="number" step="0.5" placeholder="e.g., 12.0">
+      </label>
+
+      <label>Live load wL (kN/m)
+        <input id="wL" type="number" step="0.5" placeholder="e.g., 10.0">
+      </label>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="includeSelfWeight" checked>
+        <label for="includeSelfWeight" class="checkbox-label">✅ Automatically include beam self-weight</label>
+      </div>
+
+      <div id="selfWeightInfo" class="info-box" style="display: none;"></div>
+
+      <label>Concrete f'c (MPa)
+        <input id="fc" type="number" placeholder="e.g., 30">
+      </label>
+
+      <label>Main steel fy (MPa)
+        <input id="fy" type="number" placeholder="e.g., 500">
+      </label>
+    </div>
+
+    <!-- INPUT PANEL 2: TOP BARS (COMPRESSION STEEL) -->
+    <div class="panel">
+      <h2>🔧 2. Top Bars (Compression Steel)</h2>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="includeTopBars">
+        <label for="includeTopBars" class="checkbox-label">✅ Include top bars (compression reinforcement)</label>
+      </div>
+
+      <div id="topBarsInputs" style="display: none;">
+        <label>Top bar diameter (mm)
+          <select id="topBarDia">
+            <option value="10">10 mm</option>
+            <option value="12">12 mm</option>
+            <option value="14">14 mm</option>
+            <option value="16" selected>16 mm</option>
+            <option value="18">18 mm</option>
+            <option value="20">20 mm</option>
+            <option value="25">25 mm</option>
+          </select>
+        </label>
+
+        <label>Number of top bars
+          <input id="topBarsCount" type="number" value="2" min="1" max="6" step="1">
+        </label>
+      </div>
+
+      <div class="info-note">
+        💡 Compression bars reduce long-term deflection (λΔ = 2/(1+50ρ′), ACI 318-19 §24.2.4.1). They are conservatively ignored for flexural strength. Without this option, 2Ø12 hanger bars are assumed.
+      </div>
+    </div>
+
+    <!-- INPUT PANEL 3: SHEAR REINFORCEMENT -->
+    <div class="panel">
+      <h2>🔄 3. Stirrup (Shear) Inputs</h2>
+
+      <label>Stirrup diameter (mm)
+        <select id="stirrupDia">
+          <option value="6">6 mm</option>
+          <option value="8">8 mm</option>
+          <option value="10" selected>10 mm</option>
+          <option value="12">12 mm</option>
+          <option value="14">14 mm</option>
+        </select>
+      </label>
+
+      <label>Number of stirrup legs
+        <select id="stirrupLegs">
+          <option value="2" selected>2 legs (typical)</option>
+          <option value="4">4 legs (wide beam)</option>
+        </select>
+      </label>
+
+      <label>Stirrup fy (MPa)
+        <input id="fyStirrup" type="number" placeholder="e.g., 420" value="420">
+      </label>
+
+      <label>Desired stirrup spacing (mm)
+        <input id="stirrupSpacing" type="number" placeholder="Leave empty for automatic design">
+      </label>
+
+      <div class="info-note">
+        💡 Leave spacing empty to get the <strong>optimal recommended spacing</strong>
+      </div>
+    </div>
+
+    <!-- INPUT PANEL 4: DEFLECTION SETTINGS -->
+    <div class="panel">
+      <h2>📏 4. Deflection Check</h2>
+
+      <label>Member type
+        <select id="memberType">
+          <option value="floor_not_damaged" selected>Floor, supports elements not likely to be damaged (L/360 live, L/240 long-term)</option>
+          <option value="floor_damaged">Floor, supports elements likely to be damaged (L/360 live, L/480 long-term)</option>
+          <option value="floor_no_nonstructural">Floor, no attached nonstructural elements (L/360 live only)</option>
+          <option value="roof_no_nonstructural">Flat roof, no attached nonstructural elements (L/180 live only)</option>
+        </select>
+      </label>
+
+      <button class="primary" onclick="runDesign()">🎯 Design Beam (Flexure + Shear + Deflection)</button>
+
+      <div id="error" class="error"></div>
+    </div>
+  </div>
+
+  <div id="mlPanel" class="ml-panel" style="display:none"></div>
+
+  <!-- 3D VISUALIZATION SECTION -->
+  <div class="viewer-section">
+    <h2>🎮 3D Beam Visualization</h2>
+    <div class="viewer-container">
+      <div id="viewer3d" style="width: 100%; height: 450px;"></div>
+      <div class="viewer-label">
+        🟠 Bottom Bars | 🔵 Top Bars | 🟡 Stirrups | ⬜ Concrete (semi-transparent)
+      </div>
+      <div class="viewer-controls">
+        <button onclick="reset3DView()">⟳ Reset View</button>
+        <button onclick="toggleWireframe3D()">📐 Toggle Wireframe</button>
+        <button onclick="screenshot3D()">📸 Screenshot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAGRAMS SECTION -->
+  <div class="diagrams-container">
+    <div class="diagram-card">
+      <h2>📊 Shear & Moment Diagrams</h2>
+      <canvas id="shearCanvas" width="420" height="160"></canvas>
+      <canvas id="momentCanvas" width="420" height="160"></canvas>
+      <div class="diagram-legend">
+        <span style="color:#f97316">● Shear V</span> | 
+        <span style="color:#4ade80">● Moment M</span> |
+        <span style="color:#fbbf24">● φVc (concrete shear capacity)</span>
+      </div>
+    </div>
+
+    <div class="diagram-card">
+      <h2>📈 Deflection Diagram</h2>
+      <canvas id="deflectionCanvas" width="420" height="140"></canvas>
+      <div id="deflectionStatus" class="deflection-status waiting">Waiting for input...</div>
+      <div class="deflection-bar-container">
+        <div class="deflection-bar-label">Deflection ratio:</div>
+        <div class="deflection-bar-bg">
+          <div id="deflectionBar" class="deflection-bar-fill" style="width: 0%"></div>
+        </div>
+        <div id="deflectionRatio" class="deflection-ratio">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLEXURAL DESIGN RESULTS -->
+  <div class="results-container">
+    <div class="result-card">
+      <h2>✅ Flexural Design (Bending)</h2>
+      <canvas id="sectionCanvas" width="420" height="330"></canvas>
+      <div id="bestOptionLabel" class="best-option-label">Waiting for input...</div>
+      <pre id="outputFlexure">Enter values and click "Design Beam" to see flexural results.</pre>
+    </div>
+
+    <div class="result-card">
+      <h2>🔄 Shear Design Results (Stirrups)</h2>
+      <div id="shearResults" class="shear-results">
+        <div class="placeholder-full">Enter values to see shear design results</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALTERNATIVES PANEL -->
+  <div class="alternatives-container">
+    <h2>🔄 Compliant Reinforcement Options for this Section (sorted by cost)</h2>
+    <div id="alternativesList" class="alternatives-grid">
+      <div class="placeholder-full">Enter values to see viable reinforcement options</div>
+    </div>
+  </div>
+
+  <!-- ALL DIAMETERS PANEL -->
+  <div class="all-diameters-container">
+    <h2>📏 Complete List of Available Bar Diameters (Global Standards)</h2>
+    <div id="allDiametersList" class="diameters-grid">
+      <div class="placeholder-full">Enter values to see which bar diameters work</div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="engine.js"></script>
+  <script src="model/ann_models.js"></script>
+  <script src="ml.js"></script>
+  <script src="app.js"></script>
+  <footer class="footer">Design engine: ACI 318-19 (flexure §22.2, §21.2.2, §9.6.1; shear §22.5, §9.6.3, §9.7.6; deflection §24.2). ML model: neural network (MLP) trained on 8,000 cost-optimal designs (L 3–10 m, wD 5–30 kN/m, wL 5–20 kN/m, f'c 20–50 MPa, fy 400–600 MPa). Costs use typical unit prices. For preliminary design; final designs must be checked by a qualified engineer.</footer>
+</body>
+</html>

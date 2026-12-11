@@ -1,0 +1,25 @@
+{
+  "governing": {
+    "two_layers_%": 16.86,
+    "unique_As": 24,
+    "b_counts": {
+      "200.0": 5756,
+      "250.0": 2928,
+      "300.0": 1303,
+      "350.0": 13
+    },
+    "As_over_As_req_mean": 1.350130657389311,
+    "deflection_governs_%": 89.3,
+    "flexure_governs_%": 10.7,
+    "longterm_ratio_above_0.9_%": 86.51,
+    "utilization_above_0.9_%": 19.06
+  },
+  "best_model": {
+    "h_mm": "ANN",
+    "b_mm": "ANN",
+    "As_mm2": "ANN",
+    "cost_usd": "SVR"
+  },
+  "ml_inference_ms": 0.311300735002078,
+  "runtime_min": 49.18377120097478
+}

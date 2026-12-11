@@ -1,0 +1,29 @@
+target,model,params
+h_mm,LR,{}
+h_mm,DT,"{""max_depth"": 14, ""min_samples_leaf"": 8}"
+h_mm,RF,"{""max_depth"": 30, ""max_features"": 0.6, ""min_samples_leaf"": 1, ""n_estimators"": 158}"
+h_mm,XGBoost,"{""colsample_bytree"": 0.82532, ""learning_rate"": 0.03173, ""max_depth"": 4, ""min_child_weight"": 5, ""n_estimators"": 1097, ""reg_lambda"": 2.33596, ""subsample"": 0.77606}"
+h_mm,LightGBM,"{""colsample_bytree"": 0.86036, ""learning_rate"": 0.01184, ""min_child_samples"": 28, ""n_estimators"": 691, ""num_leaves"": 44, ""subsample"": 0.68494, ""subsample_freq"": 1}"
+h_mm,SVR,"{""svr__C"": 2.84653, ""svr__epsilon"": 0.00818, ""svr__gamma"": 0.03752}"
+h_mm,ANN,"{""mlpregressor__alpha"": 0.0001, ""mlpregressor__hidden_layer_sizes"": [128, 128, 64], ""mlpregressor__learning_rate_init"": 0.00261}"
+b_mm,LR,{}
+b_mm,DT,"{""max_depth"": 22, ""min_samples_leaf"": 11}"
+b_mm,RF,"{""max_depth"": 10, ""max_features"": 0.6, ""min_samples_leaf"": 2, ""n_estimators"": 191}"
+b_mm,XGBoost,"{""colsample_bytree"": 0.81708, ""learning_rate"": 0.01525, ""max_depth"": 7, ""min_child_weight"": 1, ""n_estimators"": 1056, ""reg_lambda"": 9.41399, ""subsample"": 0.9089}"
+b_mm,LightGBM,"{""colsample_bytree"": 0.94002, ""learning_rate"": 0.03844, ""min_child_samples"": 37, ""n_estimators"": 247, ""num_leaves"": 37, ""subsample"": 0.86754, ""subsample_freq"": 1}"
+b_mm,SVR,"{""svr__C"": 2.84653, ""svr__epsilon"": 0.00818, ""svr__gamma"": 0.03752}"
+b_mm,ANN,"{""mlpregressor__alpha"": 0.0001, ""mlpregressor__hidden_layer_sizes"": [128, 128, 64], ""mlpregressor__learning_rate_init"": 0.00261}"
+As_mm2,LR,{}
+As_mm2,DT,"{""max_depth"": 8, ""min_samples_leaf"": 19}"
+As_mm2,RF,"{""max_depth"": 20, ""max_features"": 0.8, ""min_samples_leaf"": 2, ""n_estimators"": 364}"
+As_mm2,XGBoost,"{""colsample_bytree"": 0.81708, ""learning_rate"": 0.01525, ""max_depth"": 7, ""min_child_weight"": 1, ""n_estimators"": 1056, ""reg_lambda"": 9.41399, ""subsample"": 0.9089}"
+As_mm2,LightGBM,"{""colsample_bytree"": 0.86036, ""learning_rate"": 0.01184, ""min_child_samples"": 28, ""n_estimators"": 691, ""num_leaves"": 44, ""subsample"": 0.68494, ""subsample_freq"": 1}"
+As_mm2,SVR,"{""svr__C"": 1.39277, ""svr__epsilon"": 0.39676, ""svr__gamma"": 0.06358}"
+As_mm2,ANN,"{""mlpregressor__alpha"": 0.0001, ""mlpregressor__hidden_layer_sizes"": [128, 128, 64], ""mlpregressor__learning_rate_init"": 0.00261}"
+cost_usd,LR,{}
+cost_usd,DT,"{""max_depth"": 15, ""min_samples_leaf"": 3}"
+cost_usd,RF,"{""max_depth"": 30, ""max_features"": 0.6, ""min_samples_leaf"": 1, ""n_estimators"": 158}"
+cost_usd,XGBoost,"{""colsample_bytree"": 0.82532, ""learning_rate"": 0.03173, ""max_depth"": 4, ""min_child_weight"": 5, ""n_estimators"": 1097, ""reg_lambda"": 2.33596, ""subsample"": 0.77606}"
+cost_usd,LightGBM,"{""colsample_bytree"": 0.96373, ""learning_rate"": 0.02171, ""min_child_samples"": 44, ""n_estimators"": 587, ""num_leaves"": 16, ""subsample"": 0.77006, ""subsample_freq"": 1}"
+cost_usd,SVR,"{""svr__C"": 2.84653, ""svr__epsilon"": 0.00818, ""svr__gamma"": 0.03752}"
+cost_usd,ANN,"{""mlpregressor__alpha"": 0.0001, ""mlpregressor__hidden_layer_sizes"": [128, 128, 64], ""mlpregressor__learning_rate_init"": 0.00261}"
